@@ -3,99 +3,32 @@ import java.util.List;
 
 public class Bank {
 
-    private String name;
     private List<Account> accounts;
 
-    public Bank(String name) {
-        this.name = name;
+    public Bank() {
         accounts = new ArrayList<>();
     }
 
-    public void deposit(int accountNumber, int amount)
-            throws InvalidAmountException {
+    public Account registerCustomer(String name, String pin, String openingBalance) {
 
-        Account account = findAccount(accountNumber);
+        int number = accounts.size() + 1;
 
-        if (account != null) {
-            account.deposit(amount);
+        Account account = new Account(name, pin, number);
+
+        int amount = Integer.parseInt(openingBalance);
+
+        if (amount < 0) {
+            throw new InvalidAmountException(
+                    "Opening balance cannot be negative.");
         }
-    }
-
-    public void withdraw(int accountNumber, int amount, String pin)
-            throws InsufficientFundsException, InvalidPinException {
-
-        Account account = findAccount(accountNumber);
-
-        if (account != null) {
-            account.withdraw(amount, pin);
-        }
-    }
-
-    public void transfer(int sender, int receiver, int amount, String pin)
-            throws InsufficientFundsException, InvalidPinException,
-            InvalidAmountException {
-
-        Account senderAccount = findAccount(sender);
-        Account receiverAccount = findAccount(receiver);
-
-        if (senderAccount != null && receiverAccount != null) {
-
-            senderAccount.withdraw(amount, pin);
-
-            receiverAccount.deposit(amount);
-        }
-    }
-
-    public int checkBalance(int accountNumber, String pin)
-            throws InvalidPinException {
-
-        Account account = findAccount(accountNumber);
-
-        if (account != null) {
-            return account.checkBalance(pin);
-        }
-
-        return -1;
-    }
-
-    public Account registerCustomer(String customerName, String pin,
-                                     String openingDeposit)
-            throws InvalidAmountException {
-
-        int accountNumber = 1;
-
-        for (Account account : accounts) {
-            if (account.getNumber() >= accountNumber) {
-                accountNumber = account.getNumber() + 1;
-            }
-        }
-
-        Account newAccount = new Account(customerName, pin, accountNumber);
-
-        int amount = Integer.parseInt(openingDeposit);
 
         if (amount > 0) {
-            newAccount.deposit(amount);
-        } else if (amount < 0) {
-            throw new InvalidAmountException("Invalid opening deposit");
+            account.deposit(amount);
         }
 
-        accounts.add(newAccount);
+        accounts.add(account);
 
-        return newAccount;
-    }
-
-    public void removeAccount(int accountNumber, String pin)
-            throws InvalidPinException {
-
-        Account account = findAccount(accountNumber);
-
-        if (account != null) {
-
-            account.checkBalance(pin);
-
-            accounts.remove(account);
-        }
+        return account;
     }
 
     public Account findAccount(int accountNumber) {
@@ -110,7 +43,55 @@ public class Bank {
         return null;
     }
 
-    public int getNumberOfAccounts() {
-        return accounts.size();
+    private Account findAccountOrThrow(int accountNumber) {
+
+        Account account = findAccount(accountNumber);
+
+        if (account == null) {
+            throw new IllegalArgumentException(
+                    "No account is registered with this account number.");
+        }
+
+        return account;
+    }
+
+    public void deposit(int accountNumber, int amount) {
+
+        Account account = findAccountOrThrow(accountNumber);
+
+        account.deposit(amount);
+    }
+
+    public void withdraw(int accountNumber, int amount, String pin) {
+
+        Account account = findAccountOrThrow(accountNumber);
+
+        account.withdraw(amount, pin);
+    }
+
+    public void transfer(int sender, int receiver, int amount, String pin) {
+
+        Account senderAccount = findAccountOrThrow(sender);
+        Account receiverAccount = findAccountOrThrow(receiver);
+
+        senderAccount.withdraw(amount, pin);
+
+        receiverAccount.deposit(amount);
+    }
+
+    public int checkBalance(int accountNumber, String pin) {
+
+        Account account = findAccountOrThrow(accountNumber);
+
+        return account.checkBalance(pin);
+    }
+
+    public void removeAccount(int accountNumber, String pin) {
+
+        Account account = findAccountOrThrow(accountNumber);
+
+        account.checkBalance(pin);
+
+        accounts.remove(account);
     }
 }

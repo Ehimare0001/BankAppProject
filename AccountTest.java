@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class AccountTest {
 
     @Test
-    public void createdAccount_hasZeroBalanceTest() throws InvalidPinException {
+    public void testThatNewAccountHasZeroBalance() {
 
         Account account = new Account("Ehis", "1234", 1);
 
@@ -13,7 +13,7 @@ public class AccountTest {
     }
 
     @Test
-    public void deposit7k_balanceIs7kTest() throws InvalidAmountException, InvalidPinException {
+    public void tesThatDepositMoneyMakesAccountBalanceToIncrease() {
 
         Account account = new Account("Ehis", "1234", 1);
 
@@ -23,8 +23,16 @@ public class AccountTest {
     }
 
     @Test
-    public void deposit7k_withdraw3k_balanceIs4kTest()
-            throws InvalidAmountException, InsufficientFundsException, InvalidPinException {
+    public void testThatDepositInvalidAmountThrowsInvalidAmountException() {
+
+        Account account = new Account("Ehis", "1234", 1);
+
+        assertThrows(InvalidAmountException.class,
+                () -> account.deposit(0));
+    }
+
+    @Test
+    public void testThatWithdrawMoneyMakesAccountBalanceToDecrease() {
 
         Account account = new Account("Ehis", "1234", 1);
 
@@ -36,38 +44,22 @@ public class AccountTest {
     }
 
     @Test
-    public void withdrawWithIncorrectPin_throwsInvalidPinExceptionTest()
-            throws InvalidAmountException {
+    public void testThatWithdrawMoreThanTheBalanceThrowsInsufficientFundsException() {
 
         Account account = new Account("Ehis", "1234", 1);
 
         account.deposit(7000);
 
-        assertThrows(InvalidPinException.class, () -> {
-            account.withdraw(3000, "5678");
-        });
+        assertThrows(InsufficientFundsException.class,
+                () -> account.withdraw(8000, "1234"));
     }
 
     @Test
-    public void depositNegativeAmount_throwsInvalidAmountExceptionTest() {
+    public void testThatIncorrectPinThrowsInvalidPinException() {
 
         Account account = new Account("Ehis", "1234", 1);
 
-        assertThrows(InvalidAmountException.class, () -> {
-            account.deposit(-500);
-        });
-    }
-
-    @Test
-    public void withdrawMoreThanBalance_throwsInsufficientFundsExceptionTest()
-            throws InvalidAmountException {
-
-        Account account = new Account("Ehis", "1234", 1);
-
-        account.deposit(4000);
-
-        assertThrows(InsufficientFundsException.class, () -> {
-            account.withdraw(6000, "1234");
-        });
+        assertThrows(InvalidPinException.class,
+                () -> account.checkBalance("9999"));
     }
 }

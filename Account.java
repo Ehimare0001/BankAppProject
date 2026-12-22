@@ -12,43 +12,41 @@ public class Account {
         balance = 0;
     }
 
-    public void deposit(int amount) throws InvalidAmountException {
+    public void deposit(int amount) {
 
         if (amount <= 0) {
-            throw new InvalidAmountException("Invalid deposit amount");
+            throw new InvalidAmountException("Deposit amount must be greater than zero");
         }
 
         balance = balance + amount;
     }
 
-    public void withdraw(int amount, String enteredPin)
-            throws InsufficientFundsException, InvalidPinException {
+    public void withdraw(int amount, String enteredPin) {
 
-        if (!pin.equals(enteredPin)) {
-            throw new InvalidPinException("Incorrect PIN");
-        }
+        checkBalance(enteredPin);
 
         if (amount <= 0) {
-            throw new InsufficientFundsException("Invalid withdrawal amount");
+            throw new InvalidAmountException("Withdrawal amount must be greater than zero");
         }
 
         if (amount > balance) {
-            throw new InsufficientFundsException("Insufficient funds");
+            throw new InsufficientFundsException(
+                    "Withdrawal cannot be completed because the account balance is insufficient");
         }
 
         balance = balance - amount;
     }
 
-    public int checkBalance(String enteredPin) throws InvalidPinException {
+    public int checkBalance(String enteredPin) {
 
         if (!pin.equals(enteredPin)) {
-            throw new InvalidPinException("Incorrect PIN");
+            throw new InvalidPinException("The PIN entered is incorrect. Please enter the correct PIN");
         }
 
         return balance;
     }
 
-    int getNumber() {
+    public int getNumber() {
         return number;
     }
 

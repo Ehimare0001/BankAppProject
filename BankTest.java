@@ -5,48 +5,40 @@ import static org.junit.jupiter.api.Assertions.*;
 public class BankTest {
 
     @Test
-    public void newBank_hasNoAccountTest() {
+    public void testThatNewBankHasNoRegisteredAccounts() {
 
-        Bank accessBank = new Bank("Access Bank");
+        Bank accessBank = new Bank();
 
-        assertEquals(0, accessBank.getNumberOfAccounts());
+        assertNull(accessBank.findAccount(1));
     }
 
     @Test
-    public void createdAccount_AccountCountIsOneTest()
-            throws InvalidAmountException, InvalidPinException {
+    public void testThatRegisteredCustomerAccountIsCreated() {
 
-        Bank accessBank = new Bank("Access Bank");
+        Bank accessBank = new Bank();
 
         Account account = accessBank.registerCustomer("Ehis", "1234", "0");
 
-        int balance = accessBank.checkBalance(account.getNumber(), "1234");
-
-        assertEquals(1, accessBank.getNumberOfAccounts());
-
-        assertEquals(0, balance);
+        assertNotNull(account);
+        assertEquals(1, account.getNumber());
     }
 
     @Test
-    public void createdAccount_deposit7k_balanceIs7kTest()
-            throws InvalidAmountException, InvalidPinException {
+    public void testThatDepositMoneyMakesAccountBalanceToIncrease() {
 
-        Bank accessBank = new Bank("Access Bank");
+        Bank accessBank = new Bank();
 
         Account account = accessBank.registerCustomer("Ehis", "1234", "0");
 
         accessBank.deposit(account.getNumber(), 7000);
 
-        int balance = accessBank.checkBalance(account.getNumber(), "1234");
-
-        assertEquals(7000, balance);
+        assertEquals(7000, accessBank.checkBalance(account.getNumber(), "1234"));
     }
 
     @Test
-    public void createdAccount_deposit7k_withdraw3k_balanceIs4kTest()
-            throws InvalidAmountException, InsufficientFundsException, InvalidPinException {
+    public void testThatWithdrawMoneyMakesAccountBalanceToDecrease() {
 
-        Bank accessBank = new Bank("Access Bank");
+        Bank accessBank = new Bank();
 
         Account account = accessBank.registerCustomer("Ehis", "1234", "0");
 
@@ -54,46 +46,38 @@ public class BankTest {
 
         accessBank.withdraw(account.getNumber(), 3000, "1234");
 
-        int balance = accessBank.checkBalance(account.getNumber(), "1234");
-
-        assertEquals(4000, balance);
+        assertEquals(4000, accessBank.checkBalance(account.getNumber(), "1234"));
     }
 
     @Test
-    public void createAccount_deposited_transfer1kToAnotherAccount_balanceIs6kTest()
-            throws InvalidAmountException, InsufficientFundsException, InvalidPinException {
+    public void testThatTransferMoneyMakeSenderAndReceiverBalancesToBeUpdated() {
 
-        Bank accessBank = new Bank("Access Bank");
+        Bank accessBank = new Bank();
 
-        Account sender = accessBank.registerCustomer("Ehis", "1234", "0");
+        Account ehisAccount = accessBank.registerCustomer("Ehis", "1234", "0");
 
-        Account receiver = accessBank.registerCustomer("Gbenga", "5678", "0");
+        Account gbengaAccount = accessBank.registerCustomer("Gbenga", "5678", "0");
 
-        accessBank.deposit(sender.getNumber(), 7000);
+        accessBank.deposit(ehisAccount.getNumber(), 7000);
 
-        accessBank.transfer(sender.getNumber(), receiver.getNumber(), 1000, "1234");
+        accessBank.transfer(
+                ehisAccount.getNumber(),
+                gbengaAccount.getNumber(),
+                1000,
+                "1234"
+        );
 
-        int senderBalance = accessBank.checkBalance(sender.getNumber(), "1234");
+        assertEquals(6000, accessBank.checkBalance(ehisAccount.getNumber(), "1234"));
 
-        int receiverBalance = accessBank.checkBalance(receiver.getNumber(), "5678");
-
-        assertEquals(6000, senderBalance);
-
-        assertEquals(1000, receiverBalance);
+        assertEquals(1000, accessBank.checkBalance(gbengaAccount.getNumber(), "5678"));
     }
 
     @Test
-    public void createdAccount_checkBalanceWithIncorrectPin_throwsInvalidPinExceptionTest()
-            throws InvalidAmountException {
+    public void testThatInvalidAccountNumberWillThrowsException() {
 
-        Bank accessBank = new Bank("Access Bank");
+        Bank accessBank = new Bank();
 
-        Account account = accessBank.registerCustomer("Ehis", "1234", "0");
-
-        accessBank.deposit(account.getNumber(), 7000);
-
-        assertThrows(InvalidPinException.class, () -> {
-            accessBank.checkBalance(account.getNumber(), "5678");
-        });
+        assertThrows(IllegalArgumentException.class,
+                () -> accessBank.checkBalance(999, "1234"));
     }
 }
